@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1a33">
+<title>EXPRESS USA-CUBA · Auto-Marketing</title>
+<style>
+:root{--navy:#0a1a33;--navy2:#102a4f;--blue:#1f4e8c;--white:#f4f8ff;--green:#22e08a;--mute:#8aa2c4;--danger:#ff5d73;--warn:#ffc857}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(1200px 600px at 80% -10%,#15386b 0,transparent 60%),var(--navy);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:rgba(5,14,30,.8);border-right:1px solid rgba(34,224,138,.25);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-weight:800;letter-spacing:.08em;padding:6px 8px 18px;text-shadow:0 0 12px rgba(34,224,138,.6)}
+.brand span{color:var(--green)}
+nav button{display:block;width:100%;background:none;border:0;color:var(--mute);padding:11px 12px;border-radius:10px;font:inherit;cursor:pointer;text-align:left}
+nav button.on,nav button:hover{background:linear-gradient(90deg,rgba(34,224,138,.18),transparent);color:var(--white);box-shadow:inset 3px 0 var(--green)}
+main{padding:22px;min-width:0}
+h1{font-size:22px;margin:0 0 16px;letter-spacing:.03em}
+h3{margin:0 0 10px;color:var(--green)}
+.card{background:linear-gradient(160deg,rgba(31,78,140,.35),rgba(16,42,79,.55));border:1px solid rgba(138,162,196,.2);border-radius:14px;padding:16px;margin-bottom:14px;overflow:auto;transition:.2s}
+.card:hover{box-shadow:0 0 0 1px rgba(34,224,138,.35),0 0 24px rgba(34,224,138,.10)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi b{display:block;font-size:28px;color:var(--green);margin-top:4px}
+.btn{background:var(--navy2);color:var(--white);border:1px solid rgba(34,224,138,.45);border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.pri{background:linear-gradient(135deg,#22e08a,#1aa868);color:#04111f;border:0;font-weight:700}
+.btn.dng{border-color:var(--danger);color:#ffb3bd}
+.btn.sm{padding:5px 9px;font-size:13px}
+input,select,textarea{width:100%;background:#071428;color:var(--white);border:1px solid rgba(138,162,196,.3);border-radius:10px;padding:9px;font:inherit;margin:4px 0 10px}
+label{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px;border-bottom:1px solid rgba(138,162,196,.15);text-align:left;vertical-align:top}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:rgba(138,162,196,.2)}
+.ok{color:var(--green)}.bad{color:var(--danger)}.wait{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(2,8,20,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal>div{background:var(--navy2);border:1px solid var(--green);border-radius:14px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 0 40px rgba(34,224,138,.2)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:#04111f;padding:10px 16px;border-radius:99px;font-weight:700;z-index:20}
+.menuBtn{display:none;margin-bottom:12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .btn{width:100%;padding:8px 2px}
+.bottomPad{height:40px}
+@media(max-width:760px){
+.app{grid-template-columns:1fr}
+aside{position:fixed;left:-260px;top:0;width:240px;height:100%;z-index:8;transition:left .25s;background:#050e1e}
+aside.open{left:0}
+.menuBtn{display:inline-block}
+main{padding:14px}
+h1{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="aside">
+<div class="brand">EXPRESS<span> USA-CUBA</span><br><small style="color:var(--mute);letter-spacing:.25em">AUTO-MARKETING</small></div>
+<nav>
+<button data-a="view" data-v="dash">◈ Panel</button>
+<button data-a="view" data-v="groups">▣ Grupos</button>
+<button data-a="view" data-v="camp">✦ Campañas</button>
+<button data-a="view" data-v="dist">➤ Distribuidor</button>
+<button data-a="view" data-v="wa">✆ WhatsApp</button>
+<button data-a="view" data-v="prog">▦ Programador</button>
+<button data-a="view" data-v="stats">▲ Estadísticas</button>
+<button data-a="view" data-v="data">⛁ Datos</button>
+</nav>
+</aside>
+<main>
+<button class="btn menuBtn" data-a="menu">☰ Menú</button>
+<div id="main"></div>
+<div class="bottomPad"></div>
+</main>
+</div>
+<div id="mo"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const ld=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const today=()=>ld(new Date());
+const addD=(s,n)=>{const x=new Date(s+'T12:00');x.setDate(x.getDate()+n);return ld(x)};
+const fmtDT=ts=>ts?new Date(ts).toLocaleString('es'):'—';
+const DEF={config:{empresa:'EXPRESS USA-CUBA',contacto:'56670543 / 53492301 (código 53)',horario:'9:00 a. m. a 9:00 p. m.',tc:'',tarifas:'4 USD por libra en todos los productos + 5 USD de comisión. Desde 20 libras: comisión promocional de 2 USD (solo promoción). Envío solo marítimo.',remesa:'Comisión de remesas: 7% si son más de 50 USD; 10% si son 50 USD o menos.'},groups:[],campaigns:[],pubs:[],backups:[]};
+const WT=[['buenos','Buenos días'],['promo','Promoción'],['tc','Tipos de cambio y tarifas'],['disp','Disponibilidad del servicio'],['aviso','Aviso'],['faq','Preguntas frecuentes'],['atencion','Atención al cliente']];
+let S=structuredClone(DEF),V='dash',PV='dia',cursor=today(),dv=today();
+const FM={};
+
+/* ---------- IndexedDB ---------- */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('expressusacuba',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function kvSet(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function kvGet(k){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function save(){try{await kvSet('state',S)}catch(e){toast('Error al guardar: '+e.message)}}
+function commit(msg){save();render();if(msg)toast(msg)}
+function snap(){return JSON.stringify({...S,backups:[]})}
+function backup(auto){S.backups.unshift({id:uid(),ts:Date.now(),auto:!!auto,data:snap()});S.backups=S.backups.slice(0,10)}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+
+/* ---------- Lógica de cola ---------- */
+function statusOf(cid,gid,date){const r=S.pubs.filter(p=>p.cid===cid&&p.gid===gid&&p.date===date).sort((a,b)=>b.ts-a.ts)[0];return r?r.st:'pendiente'}
+function lastOk(cid,gid){return S.pubs.filter(p=>p.cid===cid&&p.gid===gid&&p.st==='realizada').sort((a,b)=>b.ts-a.ts)[0]}
+function queue(date){const out=[];
+S.campaigns.filter(c=>c.fecha===date).forEach(c=>{
+ S.groups.filter(g=>g.activo&&c.gids.includes(g.id)&&(c.plat==='Todas'||c.plat===g.plataforma)).forEach(g=>{
+  const lo=lastOk(c.id,g.id);const iv=Number(g.frecuencia)||24;const hrs=lo?(Date.now()-lo.ts)/36e5:Infinity;
+  const st=statusOf(c.id,g.id,date);
+  const bloq=!!lo&&hrs<iv&&st!=='realizada';
+  out.push({c,g,st,bloq,espera:lo?Math.ceil(iv-hrs):0});
+ });
+});
+return out}
+function stTag(st){return st==='realizada'?'<span class="ok">✔ Realizada</span>':st==='fallida'?'<span class="bad">✖ Fallida</span>':'<span class="wait">⏳ Pendiente</span>'}
+function queueTable(q,date){if(!q.length)return '<p style="color:var(--mute)">No hay publicaciones programadas para esta fecha. Crea campañas en el Centro de Campañas.</p>';
+return `<div style="overflow:auto"><table><tr><th>Grupo</th><th>Campaña</th><th>Estado</th><th>Acciones</th></tr>${q.map(x=>`<tr><td><b>${esc(x.g.nombre)}</b><br><span class="tag">${x.g.plataforma}</span></td><td>${esc(x.c.nombre)}<br><small style="color:var(--mute)">${x.c.hora||''}</small></td><td>${x.bloq?`<span class="wait">Bloqueado · espera ${x.espera} h</span>`:stTag(x.st)}</td><td><div class="row">
+<button class="btn sm" data-a="copy" data-t="${encodeURIComponent(x.c.texto)}">Copiar texto</button>
+<button class="btn sm" data-a="open" data-u="${esc(x.g.enlace)}">Abrir grupo</button>
+<button class="btn sm pri" data-a="mark" data-c="${x.c.id}" data-g="${x.g.id}" data-s="realizada" data-d="${date}">✔</button>
+<button class="btn sm" data-a="mark" data-c="${x.c.id}" data-g="${x.g.id}" data-s="fallida" data-d="${date}">✖</button>
+<button class="btn sm" data-a="mark" data-c="${x.c.id}" data-g="${x.g.id}" data-s="pendiente" data-d="${date}">⏳</button>
+</div></td></tr>`).join('')}</table></div>`}
+
+/* ---------- Formularios ---------- */
+function openModal(title,body,fn){const id=uid();FM[id]=fn;$('#mo').innerHTML=`<div class="modal"><div><h2 style="margin:0 0 12px;color:var(--green)">${title}</h2><form data-fid="${id}">${body}<div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn" data-a="closeModal">Cancelar</button><button class="btn pri">Guardar</button></div></form></div></div>`}
+function showText(title,text,name){$('#mo').innerHTML=`<div class="modal"><div><h2 style="margin:0 0 10px;color:var(--green)">${title}</h2><textarea id="ex" rows="12" style="font-size:12px">${esc(text)}</textarea><div class="row" style="justify-content:flex-end"><a class="btn" href="data:text/plain;charset=utf-8,${encodeURIComponent(text)}" download="${name}">Descargar</a><button class="btn" data-a="copyEl" data-el="ex">Copiar</button><button class="btn" data-a="closeModal">Cerrar</button></div></div></div>`}
+function groupForm(g={}){return `
+<label>Nombre del grupo</label><input name="nombre" required value="${esc(g.nombre)}">
+<label>Plataforma</label><select name="plataforma">${['Facebook','WhatsApp'].map(p=>`<option ${g.plataforma===p?'selected':''}>${p}</option>`).join('')}</select>
+<label>Enlace directo</label><input name="enlace" type="url" value="${esc(g.enlace)}" placeholder="https://">
+<label>Categoría</label><input name="categoria" value="${esc(g.categoria)}">
+<label>Ubicación o público objetivo</label><input name="publico" value="${esc(g.publico)}">
+<label>Reglas y restricciones</label><textarea name="reglas" rows="2">${esc(g.reglas)}</textarea>
+<label>Intervalo mínimo entre publicaciones (horas)</label><input name="frecuencia" type="number" min="1" value="${g.frecuencia??24}">
+<label><input type="checkbox" name="activo" ${g.activo!==false?'checked':''} style="width:auto"> Activo</label>`}
+function saveGroup(fd,id){const o={nombre:fd.get('nombre').trim(),plataforma:fd.get('plataforma'),enlace:fd.get('enlace').trim(),categoria:fd.get('categoria').trim(),publico:fd.get('publico').trim(),reglas:fd.get('reglas').trim(),frecuencia:Math.max(1,Number(fd.get('frecuencia'))||24),activo:fd.get('activo')==='on'};
+if(id)Object.assign(S.groups.find(g=>g.id===id),o);else S.groups.push({id:uid(),ultima:null,...o});commit('Grupo guardado')}
+function campForm(c={}){return `
+<label>Nombre</label><input name="nombre" required value="${esc(c.nombre)}">
+<label>Objetivo</label><input name="objetivo" value="${esc(c.objetivo)}">
+<label>Público / adaptación</label><input name="publico" value="${esc(c.publico)}">
+<label>Texto promocional</label><textarea name="texto" rows="5">${esc(c.texto)}</textarea>
+<label>Imagen (opcional, máx. 1,5 MB)</label><input type="file" accept="image/*" name="img">${c.img?`<img src="${c.img}" style="max-width:100%;border-radius:10px;margin-bottom:10px">`:''}
+<div class="row"><div style="flex:1"><label>Fecha</label><input type="date" name="fecha" required value="${c.fecha||today()}"></div><div style="flex:1"><label>Hora</label><input type="time" name="hora" value="${c.hora||'09:00'}"></div></div>
+<label>Plataforma</label><select name="plat">${['Todas','Facebook','WhatsApp'].map(p=>`<option ${c.plat===p?'selected':''}>${p}</option>`).join('')}</select>
+<label>Grupos seleccionados</label><div style="max-height:180px;overflow:auto;border:1px solid rgba(138,162,196,.3);border-radius:10px;padding:8px">${S.groups.map(g=>`<label style="display:block;color:var(--white)"><input type="checkbox" name="gids" value="${g.id}" ${(c.gids||[]).includes(g.id)?'checked':''} style="width:auto"> ${esc(g.nombre)} <span class="tag">${g.plataforma}</span></label>`).join('')||'<small>Primero registra grupos.</small>'}</div>`}
+async function saveCamp(fd,id,img0=''){let img=img0;const f=fd.get('img');
+if(f&&f.size){if(f.size>1.5e6){toast('Imagen demasiado grande (máx. 1,5 MB)');return false}img=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)})}
+const fecha=fd.get('fecha');const n=S.campaigns.filter(c=>c.fecha===fecha&&c.id!==id).length;
+if(n>=5){toast('Límite: 5 campañas por día ('+fecha+')');return false}
+const o={nombre:fd.get('nombre').trim(),objetivo:fd.get('objetivo').trim(),publico:fd.get('publico').trim(),texto:fd.get('texto').trim(),fecha,hora:fd.get('hora'),plat:fd.get('plat'),gids:fd.getAll('gids'),img};
+if(id)Object.assign(S.campaigns.find(c=>c.id===id),o);else S.campaigns.push({id:uid(),...o});commit('Campaña guardada')}
+
+/* ---------- Vistas ---------- */
+const VIEWS={
+dash(){const t=today();const q=queue(t);
+return `<h1>Panel · ${t}</h1><div class="grid">
+<div class="card kpi">Grupos<b>${S.groups.length}</b></div>
+<div class="card kpi">Campañas hoy<b>${S.campaigns.filter(c=>c.fecha===t).length}/5</b></div>
+<div class="card kpi">Realizadas hoy<b>${q.filter(x=>x.st==='realizada').length}/${q.length}</b></div>
+<div class="card kpi">Pendientes<b>${q.filter(x=>x.st==='pendiente'&&!x.bloq).length}</b></div></div>
+<div class="card"><b>Aviso:</b> la app organiza y registra tu trabajo. Cada publicación la realizas tú manualmente en Facebook o WhatsApp; no se envía nada automáticamente.</div>
+<div class="card"><h3>Cola de hoy</h3>${queueTable(q,t)}</div>`},
+
+groups(){return `<h1>Administrador de grupos</h1>
+<div class="card row"><button class="btn pri" data-a="newGroup">+ Nuevo grupo</button><button class="btn" data-a="exportGroups">Exportar CSV</button><label class="btn" style="cursor:pointer">Importar CSV<input type="file" accept=".csv,text/csv" data-ch="importCSV" hidden></label><span style="color:var(--mute)">${S.groups.length} grupos</span></div>
+<div class="card"><table><tr><th>Nombre</th><th>Plataforma</th><th>Categoría</th><th>Público</th><th>Intervalo (h)</th><th>Última</th><th>Estado</th><th></th></tr>
+${S.groups.map(g=>`<tr><td><b>${esc(g.nombre)}</b><br><a href="${esc(g.enlace)}" target="_blank" style="color:var(--green);font-size:12px">enlace</a></td><td>${g.plataforma}</td><td>${esc(g.categoria)}</td><td>${esc(g.publico)}</td><td>${g.frecuencia}</td><td>${fmtDT(g.ultima)}</td><td><button class="btn sm" data-a="toggleG" data-id="${g.id}">${g.activo?'<span class="ok">Activo</span>':'<span class="bad">Inactivo</span>'}</button></td><td><div class="row"><button class="btn sm" data-a="editG" data-id="${g.id}">Editar</button><button class="btn sm dng" data-a="del" data-k="groups" data-id="${g.id}">Borrar</button></div></td></tr>`).join('')||'<tr><td colspan="8" style="color:var(--mute)">Sin grupos. Añade tus grupos de Facebook y tu grupo de WhatsApp.</td></tr>'}
+</table></div>`},
+
+camp(){const t=today();return `<h1>Centro de campañas</h1>
+<div class="card row"><button class="btn pri" data-a="newCamp">+ Nueva campaña</button><span style="color:var(--mute)">Hoy: ${S.campaigns.filter(c=>c.fecha===t).length}/5 · máximo 5 al día</span></div>
+${[...S.campaigns].sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora)).map(c=>`<div class="card">
+<div class="row" style="justify-content:space-between"><div><b>${esc(c.nombre)}</b> <span class="tag">${c.plat}</span> ${c.publico?`<span class="tag">${esc(c.publico)}</span>`:''}<br><small style="color:var(--mute)">${c.fecha} ${c.hora||''} · ${c.gids.length} grupos · ${esc(c.objetivo)}</small></div>
+<div class="row"><button class="btn sm" data-a="editCamp" data-id="${c.id}">Editar</button><button class="btn sm" data-a="dupCamp" data-id="${c.id}">Reutilizar</button><button class="btn sm dng" data-a="del" data-k="campaigns" data-id="${c.id}">Borrar</button></div></div>
+${c.img?`<img src="${c.img}" style="max-width:220px;border-radius:10px;margin-top:8px">`:''}
+<p style="white-space:pre-wrap;margin:10px 0 0">${esc(c.texto)}</p></div>`).join('')||'<div class="card" style="color:var(--mute)">Sin campañas. Crea hasta 5 al día.</div>'}`},
+
+dist(){return `<h1>Distribuidor de publicaciones</h1>
+<div class="card"><label>Fecha de la cola<input type="date" data-ch="dv" value="${dv}" style="margin:4px 0 0"></label></div>
+<div class="card"><p style="color:var(--mute);margin-top:0">Copia el texto, abre el grupo, publica tú mismo y marca el resultado. El intervalo entre publicaciones en cada grupo se respeta automáticamente.</p>${queueTable(queue(dv),dv)}</div>`},
+
+wa(){const g=S.groups.find(x=>x.plataforma==='WhatsApp');const c=S.config;
+return `<h1>WhatsApp</h1>
+<div class="card"><b>Grupo de WhatsApp</b>${g?`<p>${esc(g.nombre)} · <a href="${esc(g.enlace)}" target="_blank" style="color:var(--green)">${esc(g.enlace)||'sin enlace'}</a></p><button class="btn sm" data-a="editG" data-id="${g.id}">Editar grupo</button>`:`<p style="color:var(--mute)">Registra tu grupo con su enlace de invitación.</p><button class="btn pri" data-a="newGroupWA">+ Registrar grupo WhatsApp</button>`}</div>
+<div class="card"><label>Tipo de cambio de hoy (manual)</label><input value="${esc(c.tc)}" data-ch="cfg" data-k="tc" placeholder="Ej.: 1 USD = 510 CUP">
+<small style="color:var(--mute)">Consulta la tasa informal en https://eltoque.com/tasas-de-cambio-cuba y escríbela aquí.</small>
+<label>Tarifas</label><textarea rows="2" data-ch="cfg" data-k="tarifas">${esc(c.tarifas)}</textarea>
+<label>Contacto</label><input value="${esc(c.contacto)}" data-ch="cfg" data-k="contacto">
+<label>Horario</label><input value="${esc(c.horario)}" data-ch="cfg" data-k="horario"></div>
+<div class="card"><label>Tipo de mensaje</label><select id="wt" data-ch="wt">${WT.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>
+<label>Texto variable (promoción, aviso o disponibilidad)</label><input id="wx" data-ch="wt" placeholder="Ej.: 20 libras con 2 USD de comisión">
+<textarea id="waMsg" rows="7"></textarea>
+<div class="row"><button class="btn pri" data-a="copyEl" data-el="waMsg">Copiar mensaje</button><button class="btn" data-a="openWA">Abrir WhatsApp</button></div>
+<p style="color:var(--mute);font-size:13px">Los mensajes no se envían solos: cópialo y pégalo tú en el grupo.</p></div>`},
+
+prog(){const d=cursor;const dayList=S.campaigns.filter(c=>c.fecha===d).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
+const title=PV==='mes'?new Date(d+'T12:00').toLocaleDateString('es',{month:'long',year:'numeric'}):d;
+let h=`<h1>Programador</h1><div class="card row"><button class="btn" data-a="pnav" data-n="-1">◀</button><b style="flex:1;text-align:center">${title}</b><button class="btn" data-a="pnav" data-n="1">▶</button><button class="btn sm" data-a="goDay" data-d="${today()}">Hoy</button></div>
+<div class="row" style="margin-bottom:12px">${[['dia','Diario'],['semana','Semanal'],['mes','Mensual']].map(([v,l])=>`<button class="btn sm ${PV===v?'pri':''}" data-a="setPV" data-v="${v}">${l}</button>`).join('')}</div>`;
+if(PV==='dia'){
+ h+=[1,2,3,4,5].map(i=>{const c=dayList[i-1];if(!c)return `<div class="card" style="opacity:.5">Espacio ${i} libre</div>`;
+  const q=queue(d).filter(x=>x.c.id===c.id);const ok=q.filter(x=>x.st==='realizada').length;
+  return `<div class="card"><b>${i}. ${esc(c.nombre)}</b> <span class="tag">${c.hora||'--:--'}</span> <span class="tag">${c.plat}</span><br><small style="color:var(--mute)">${q.length} grupos · ${ok} realizadas · ${q.length-ok} pendientes</small></div>`}).join('');
+ const rem=queue(d).filter(x=>x.st==='pendiente'&&!x.bloq).sort((a,b)=>(a.c.hora||'').localeCompare(b.c.hora||''));
+ h+=`<h3 style="margin-top:16px">Recordatorios y cola de trabajo</h3>`+(rem.map(x=>`<div class="card row" style="justify-content:space-between"><span>⏰ <b>${x.c.hora||'--:--'}</b> · ${esc(x.c.nombre)} → ${esc(x.g.nombre)}</span><button class="btn sm" data-a="open" data-u="${esc(x.g.enlace)}">Abrir grupo</button></div>`).join('')||'<p style="color:var(--mute)">Sin pendientes para este día.</p>')+`<button class="btn" data-a="notif">Activar notificaciones</button>`;
+}
+else if(PV==='semana'){
+ h+=`<div class="grid">`+[0,1,2,3,4,5,6].map(i=>{const k=addD(d,i);const cs=S.campaigns.filter(c=>c.fecha===k);return `<div class="card"><b>${new Date(k+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric'})}</b><br><span class="tag">${cs.length}/5 campañas</span>${cs.map(c=>`<div style="font-size:13px;margin-top:6px">${c.hora||''} ${esc(c.nombre)}</div>`).join('')}</div>`}).join('')+`</div>`;
+}
+else{
+ const x=new Date(d+'T12:00');const y=x.getFullYear(),m=x.getMonth();const first=new Date(y,m,1).getDay();const n=new Date(y,m+1,0).getDate();
+ let cells='';for(let i=0;i<first;i++)cells+='<div></div>';
+ for(let dd=1;dd<=n;dd++){const k=`${y}-${String(m+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;const cnt=S.campaigns.filter(c=>c.fecha===k).length;
+  cells+=`<button class="btn sm" data-a="goDay" data-d="${k}" style="${k===today()?'border-color:var(--green);box-shadow:0 0 10px rgba(34,224,138,.4)':''}">${dd}${cnt?` <span class="tag">${cnt}</span>`:''}</button>`}
+ h+=`<div class="card"><div class="cal" style="margin-bottom:6px">${['D','L','M','X','J','V','S'].map(s=>`<small style="text-align:center;color:var(--mute)">${s}</small>`).join('')}</div><div class="cal">${cells}</div></div>`;
+}
+return h},
+
+stats(){const ok=S.pubs.filter(p=>p.st==='realizada');const byG={};ok.forEach(p=>byG[p.gid]=(byG[p.gid]||0)+1);
+const top=Object.entries(byG).sort((a,b)=>b[1]-a[1]).slice(0,5);const mx=top.length?top[0][1]:1;
+const byD={};ok.forEach(p=>byD[p.date]=(byD[p.date]||0)+1);const hist=Object.entries(byD).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,30);
+const pend=S.campaigns.filter(c=>c.fecha>=today()).flatMap(c=>S.groups.filter(g=>g.activo&&c.gids.includes(g.id)&&(c.plat==='Todas'||c.plat===g.plataforma)).map(g=>statusOf(c.id,g.id,c.fecha))).filter(s=>s!=='realizada').length;
+return `<h1>Estadísticas</h1><div class="grid">
+<div class="card kpi">Grupos registrados<b>${S.groups.length}</b></div>
+<div class="card kpi">Publicaciones realizadas<b>${ok.length}</b></div>
+<div class="card kpi">Pendientes<b>${pend}</b></div>
+<div class="card kpi">Campañas creadas<b>${S.campaigns.length}</b></div></div>
+<div class="card"><h3>Grupos más utilizados</h3>${top.map(([gid,n])=>{const g=S.groups.find(x=>x.id===gid);return `<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(g?g.nombre:'(eliminado)')}</span><b>${n}</b></div><div style="height:8px;border-radius:9px;background:#071428"><div style="height:100%;width:${n/mx*100}%;border-radius:9px;background:linear-gradient(90deg,#1f4e8c,#22e08a)"></div></div></div>`}).join('')||'<p style="color:var(--mute)">Aún no hay publicaciones realizadas.</p>'}</div>
+<div class="card"><h3>Historial por fechas</h3><table><tr><th>Fecha</th><th>Realizadas</th></tr>${hist.map(([d,n])=>`<tr><td>${d}</td><td>${n}</td></tr>`).join('')||'<tr><td colspan="2" style="color:var(--mute)">Sin historial</td></tr>'}</table></div>`},
+
+data(){return `<h1>Almacenamiento</h1>
+<div class="card row"><button class="btn pri" data-a="exportJSON">Exportar JSON</button><label class="btn" style="cursor:pointer">Importar JSON<input type="file" accept="application/json,.json" data-ch="importJSON" hidden></label><button class="btn" data-a="backupNow">Crear copia ahora</button></div>
+<div class="card"><h3>Copias de seguridad (últimas 10)</h3><table>${S.backups.map(b=>`<tr><td>${fmtDT(b.ts)}</td><td><span class="tag">${b.auto?'automática':'manual'}</span></td><td><button class="btn sm" data-a="restore" data-id="${b.id}">Restaurar</button></td></tr>`).join('')||'<tr><td style="color:var(--mute)">Sin copias</td></tr>'}</table></div>
+<div class="card"><p style="color:var(--mute);margin-top:0">Los datos se guardan en IndexedDB del navegador y se conservan al cerrarlo. Exporta un JSON periódicamente y guárdalo fuera del teléfono.</p><button class="btn dng" data-a="del" data-k="all">Borrar todo</button></div>`}
+};
+
+function genMsg(){const c=S.config;const x=($('#wx')?.value||'').trim();const t=$('#wt')?.value||'buenos';
+const M={buenos:`🌞 ¡Buenos días, familia! Les desea un excelente día ${c.empresa}. Conectamos familias, acercamos compras.`,
+promo:`🔥 PROMOCIÓN ${c.empresa}\n${x||'[escriba la promoción]'}\nInformes: ${c.contacto}`,
+tc:`💱 Tipo de cambio: ${c.tc||'[introduzca el tipo de cambio]'}\n📦 Tarifas: ${c.tarifas}\n${c.remesa}`,
+disp:`✅ Servicio disponible. Horario de atención: ${c.horario}.${x?'\n'+x:''}`,
+aviso:`📢 AVISO IMPORTANTE\n${x||'[escriba el aviso]'}`,
+faq:`❓ PREGUNTAS FRECUENTES\n• ¿Cómo envío dinero? Escriba a ${c.contacto}.\n• ¿Cuánto cobran? ${c.remesa}\n• ¿Pedidos Shein/Amazon? ${c.tarifas}`,
+atencion:`🤝 Gracias por escribir a ${c.empresa}. Un agente le responderá en nuestro horario (${c.horario}). Contacto directo: ${c.contacto}.`};
+const el=$('#waMsg');if(el)el.value=M[t]}
+
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V));
+$('#main').innerHTML=VIEWS[V]();if(V==='wa')genMsg()}
+
+function del(b,k,id){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='¿Confirmar?';b.classList.add('pri');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent=k==='all'?'Borrar todo':'Borrar';b.classList.remove('pri')}},3000);return}
+if(k==='all'){backup(true);S=Object.assign(structuredClone(DEF),{backups:S.backups})}
+else S[k]=S[k].filter(x=>x.id!==id);commit('Borrado')}
+
+async function copyTxt(t){try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}toast('Copiado')}
+function nav(n){if(PV==='mes'){const x=new Date(cursor+'T12:00');x.setMonth(x.getMonth()+n);cursor=ld(x)}else cursor=addD(cursor,n*(PV==='semana'?7:1));render()}
+
+const A={
+view(d){V=d.v;$('#aside').classList.remove('open');render()},
+newGroup(){openModal('Nuevo grupo',groupForm(),fd=>saveGroup(fd))},
+newGroupWA(){openModal('Grupo de WhatsApp',groupForm({plataforma:'WhatsApp',frecuencia:24,activo:true}),fd=>saveGroup(fd))},
+editG(d){const g=S.groups.find(x=>x.id===d.id);openModal('Editar grupo',groupForm(g),fd=>saveGroup(fd,g.id))},
+toggleG(d){const g=S.groups.find(x=>x.id===d.id);g.activo=!g.activo;commit(g.activo?'Grupo activado':'Grupo desactivado')},
+exportGroups(){const hd=['nombre','plataforma','enlace','categoria','publico','reglas','frecuencia_horas','ultima','activo'];
+const rows=S.groups.map(g=>[g.nombre,g.plataforma,g.enlace,g.categoria,g.publico,g.reglas,g.frecuencia,g.ultima?new Date(g.ultima).toISOString():'',g.activo?'si':'no']);
+const csv=[hd,...rows].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');showText('Grupos en CSV',csv,'grupos-express.csv')},
+newCamp(){openModal('Nueva campaña',campForm(),fd=>saveCamp(fd))},
+editCamp(d){const c=S.campaigns.find(x=>x.id===d.id);openModal('Editar campaña',campForm(c),fd=>saveCamp(fd,c.id,c.img))},
+dupCamp(d){const c=S.campaigns.find(x=>x.id===d.id);openModal('Reutilizar campaña (adaptar a público)',campForm({...c,nombre:c.nombre+' (adaptada)',fecha:''}),fd=>saveCamp(fd,null,c.img))},
+copy(d){copyTxt(decodeURIComponent(d.t))},
+copyEl(d){copyTxt($('#'+d.el).value)},
+open(d){if(!d.u)return toast('Este grupo no tiene enlace');window.open(d.u,'_blank')},
+openWA(){const g=S.groups.find(x=>x.plataforma==='WhatsApp');if(!g||!g.enlace)return toast('Registra el enlace de tu grupo de WhatsApp');window.open(g.enlace,'_blank')},
+mark(d){const it=queue(d.d).find(x=>x.c.id===d.c&&x.g.id===d.g);
+ if(d.s==='realizada'&&it&&it.bloq)return toast('Intervalo no cumplido en este grupo: espera '+it.espera+' h');
+ S.pubs.push({cid:d.c,gid:d.g,date:d.d,st:d.s,ts:Date.now()});
+ if(d.s==='realizada'){S.groups.find(x=>x.id===d.g).ultima=Date.now()}
+ commit('Marcada como '+d.s)},
+pnav(d){nav(Number(d.n))},
+setPV(d){PV=d.v;render()},
+goDay(d){cursor=d.d;PV='dia';render()},
+notif(){if(!('Notification' in window))return toast('Notificaciones no disponibles');Notification.requestPermission().then(p=>toast(p==='granted'?'Notificaciones activadas':'Notificaciones no permitidas'))},
+exportJSON(){showText('Copia de seguridad (JSON)',snap(),'express-backup-'+today()+'.json')},
+backupNow(){backup(false);commit('Copia creada')},
+restore(d){const b=S.backups.find(x=>x.id===d.id);if(!b)return;const o=JSON.parse(b.data);backup(true);S=Object.assign(structuredClone(DEF),o,{backups:S.backups});commit('Copia restaurada')},
+closeModal(){$('#mo').innerHTML=''},
+menu(){$('#aside').classList.toggle('open')}
+};
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',e=>{
+ if(e.target.classList&&e.target.classList.contains('modal')){$('#mo').innerHTML='';return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='del')return del(b,b.dataset.k,b.dataset.id);
+ if(A[a])A[a](b.dataset,b);
+});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,fn=FM[f.dataset.fid];if(!fn)return;
+ const r=await fn(new FormData(f));if(r!==false)$('#mo').innerHTML='';});
+document.addEventListener('input',e=>{const el=e.target,c=el.dataset.ch;if(!c)return;
+ if(c==='cfg'){S.config[el.dataset.k]=el.value;save()}
+ else if(c==='wt')genMsg();
+ else if(c==='dv'){dv=el.value;render()}});
+document.addEventListener('change',async e=>{const el=e.target;if(!el.dataset.ch||!el.files||!el.files[0])return;
+ const t=await el.files[0].text();el.value='';
+ if(el.dataset.ch==='importCSV'){const [h,...rs]=parseCSV(t);const ix=n=>h.findIndex(x=>x.trim().toLowerCase()===n);let n=0;
+  rs.forEach(r=>{const g=k=>r[ix(k)]??'';const nombre=g('nombre').trim();if(!nombre)return;
+   S.groups.push({id:uid(),nombre,plataforma:/whats/i.test(g('plataforma'))?'WhatsApp':'Facebook',enlace:g('enlace').trim(),categoria:g('categoria').trim(),publico:g('publico').trim(),reglas:g('reglas').trim(),frecuencia:Number(g('frecuencia_horas'))||24,ultima:g('ultima')?Date.parse(g('ultima'))||null:null,activo:!/^(no|0|false)$/i.test(g('activo')||'si')});n++});
+  commit(n+' grupos importados')}
+ if(el.dataset.ch==='importJSON'){try{const o=JSON.parse(t);backup(true);S=Object.assign(structuredClone(DEF),o,{backups:S.backups});commit('Datos importados')}catch(err){toast('Archivo JSON no válido')}}
+});
+function parseCSV(t){const rows=[];let r=[],c='',q=false;
+for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+ else if(ch==='"')q=true;
+ else if(ch===','){r.push(c);c=''}
+ else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}
+ else c+=ch}
+if(c||r.length){r.push(c);rows.push(r)}
+return rows.filter(x=>x.some(v=>v.trim()))}
+
+/* ---------- Arranque ---------- */
+(async()=>{
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ try{const o=await kvGet('state');if(o)S=Object.assign(structuredClone(DEF),o)}catch(e){toast('No se pudo leer el almacenamiento')}
+ if(!S.backups.length||Date.now()-S.backups[0].ts>864e5)backup(true);
+ await save();render();
+ if('Notification' in window&&Notification.permission==='granted'){const hm=new Date().toTimeString().slice(0,5);
+  queue(today()).filter(x=>x.st==='pendiente'&&!x.bloq&&x.c.hora&&x.c.hora<=hm).forEach(x=>new Notification('Publicar: '+x.c.nombre,{body:x.g.nombre}))}
+})();
+</script>
+</body>
+</html>
